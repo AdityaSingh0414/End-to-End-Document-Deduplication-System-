@@ -1,0 +1,26 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Testing & Cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases & uploads (mounted via volume)
+data/uploads/*
+data/dedup.db
+
+# Git & IDE configs
+.git
+.gitignore
+.vscode/
+.idea/
+brain.md
+

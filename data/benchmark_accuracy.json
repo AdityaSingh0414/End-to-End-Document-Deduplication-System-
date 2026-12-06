@@ -1,0 +1,248 @@
+{
+  "metrics": {
+    "total_evaluations": 21,
+    "true_positives": 10,
+    "false_positives": 0,
+    "true_negatives": 11,
+    "false_negatives": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "false_positive_rate": 0.0,
+    "accuracy": 1.0
+  },
+  "details": [
+    {
+      "page_a": 1,
+      "page_b": 11,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 2,
+      "page_b": 12,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 3,
+      "page_b": 13,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 4,
+      "page_b": 14,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 5,
+      "page_b": 15,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 6,
+      "page_b": 16,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 7,
+      "page_b": 17,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 8,
+      "page_b": 18,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 9,
+      "page_b": 19,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 10,
+      "page_b": 20,
+      "ground_truth": true,
+      "predicted": true,
+      "status": "CORRECT",
+      "phash_distance": 0,
+      "akaze_matches": 0,
+      "similarity_score": 100.0,
+      "match_stage": "pHash"
+    },
+    {
+      "page_a": 1,
+      "page_b": 2,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 26,
+      "akaze_matches": 0,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 2,
+      "page_b": 3,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 30,
+      "akaze_matches": 0,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 3,
+      "page_b": 4,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 30,
+      "akaze_matches": 0,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 4,
+      "page_b": 5,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 34,
+      "akaze_matches": 0,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 5,
+      "page_b": 6,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 34,
+      "akaze_matches": 0,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 6,
+      "page_b": 7,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 32,
+      "akaze_matches": 0,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 7,
+      "page_b": 8,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 18,
+      "akaze_matches": 2,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 8,
+      "page_b": 9,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 26,
+      "akaze_matches": 0,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 9,
+      "page_b": 10,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 20,
+      "akaze_matches": 1,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 1,
+      "page_b": 5,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 36,
+      "akaze_matches": 0,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    },
+    {
+      "page_a": 3,
+      "page_b": 8,
+      "ground_truth": false,
+      "predicted": false,
+      "status": "CORRECT",
+      "phash_distance": 28,
+      "akaze_matches": 0,
+      "similarity_score": 0.0,
+      "match_stage": "None"
+    }
+  ],
+  "config_mode": "BALANCED"
+}
