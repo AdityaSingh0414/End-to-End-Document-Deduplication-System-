@@ -85,7 +85,7 @@ def generate_pdf_report_bytes(
     story = []
 
     # Title & Subtitle
-    story.append(Paragraph("PageSieve — Visual Document Redundancy Audit Report", title_style))
+    story.append(Paragraph("DocuLens AI - Document Deduplication System Report", title_style))
     story.append(
         Paragraph(
             f"Session #{session_id} • Engine: PyMuPDF + pHash (DCT) + OpenCV A-KAZE • Zero Disk Intermediate Footprint",

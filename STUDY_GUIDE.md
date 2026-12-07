@@ -1,6 +1,6 @@
-# PageSieve — Architecture & Interview Study Guide
+# DocuLens AI - Document Deduplication System — Study Guide
 
-Welcome to the **PageSieve Architecture & Codebase Study Guide**. This document is designed as a complete, from-scratch textbook to help you understand every single tool, technology, algorithm, mathematical concept, and line of code in **PageSieve**.
+Welcome to the **DocuLens AI Architecture & Codebase Study Guide**. This document is designed as a complete, from-scratch textbook to help you understand every single tool, technology, algorithm, mathematical concept, and line of code in **DocuLens AI**.
 
 Whether you are preparing for a technical presentation, an interview, or building upon this codebase, this guide covers everything you need to know.
 

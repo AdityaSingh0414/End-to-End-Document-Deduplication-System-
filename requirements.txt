@@ -1,5 +1,5 @@
 # ==============================================================================
-# PageSieve — In-Memory Visual Document Deduplication Engine Dependencies
+# DocuLens AI - Document Deduplication System Dependencies
 # ==============================================================================
 
 # Web Dashboard & Visuals

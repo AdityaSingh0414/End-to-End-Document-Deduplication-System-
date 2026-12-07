@@ -1,6 +1,6 @@
-# PageSieve — In-Memory Visual Document Deduplication Engine
+# DocuLens AI - Document Deduplication System
 
-**PageSieve** is a page-level visual redundancy analysis and document deduplication engine built with **Python**, **Streamlit**, **FastAPI**, **OpenCV (A-KAZE + RANSAC)**, **PyMuPDF**, and **SQLAlchemy**.
+**DocuLens AI** is a page-level visual redundancy analysis and document deduplication system built with **Python**, **Streamlit**, **FastAPI**, **OpenCV (A-KAZE + RANSAC)**, **PyMuPDF**, and **SQLAlchemy**.
 
 Identifies exact duplicates, cropped variants, stamped pages, and near-identical visual duplicates across single or multi-volume PDF archives—**without generating a single temporary image file on disk**.
 

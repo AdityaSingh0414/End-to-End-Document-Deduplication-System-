@@ -1,5 +1,5 @@
 # ==============================================================================
-# Dockerfile: PageSieve — In-Memory Visual Document Deduplication Engine
+# Dockerfile: DocuLens AI - Document Deduplication System
 # ==============================================================================
 FROM python:3.11-slim
 

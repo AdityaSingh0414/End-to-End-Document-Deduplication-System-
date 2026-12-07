@@ -23,7 +23,7 @@ def navigate_to(page_name: str):
 
 def render_empty_showcase_state():
     """Displays an introduction and quick-start options when no session is selected."""
-    st.title("PageSieve")
+    st.title("DocuLens AI - Document Deduplication System")
     st.caption(
         "In-memory visual document deduplication using 64-bit perceptual hashing (Tier 1), "
         "A-KAZE local features with RANSAC verification (Tier 2), and optional text similarity."
@@ -339,7 +339,7 @@ def render_dashboard_page(session_id: int):
         f"""
         <div class="dashboard-hero">
             <div class="dashboard-hero-copy">
-                <div class="dashboard-eyebrow">PAGESIEVE ENGINE · SESSION #{session_info['id']}</div>
+                <div class="dashboard-eyebrow">DOCULENS AI · SESSION #{session_info['id']}</div>
                 <h1>Redundancy dashboard</h1>
                 <p>Understand your document collection, review duplicate findings, and export an audit-ready report.</p>
                 <div class="dashboard-session-meta">Created {escape(str(session_info['created_at']))}</div>

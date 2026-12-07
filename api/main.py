@@ -1,7 +1,7 @@
 """
 api/main.py
 -----------
-FastAPI REST API endpoints for PageSieve — Visual Document Deduplication & Redundancy Engine.
+FastAPI REST API endpoints for DocuLens AI - Document Deduplication System.
 
 Endpoints:
 ----------
@@ -41,7 +41,7 @@ from utils.file_utils import is_valid_pdf
 
 # Initialize FastAPI App
 app = FastAPI(
-    title="PageSieve — Visual Document Deduplication API",
+    title="DocuLens AI - Document Deduplication System API",
     description="REST API for in-memory page-level visual redundancy detection, RANSAC verification, and multi-document clustering.",
     version="2.4.0",
     docs_url="/docs",
@@ -76,7 +76,7 @@ class HealthResponse(BaseModel):
     """Fields returned by the API health check."""
 
     status: str = Field(..., example="healthy")
-    service: str = Field(..., example="PageSieve Visual Deduplication API")
+    service: str = Field(..., example="DocuLens AI - Document Deduplication System API")
     version: str = Field(..., example="2.4.0")
     timestamp: str = Field(...)
 
@@ -136,7 +136,7 @@ def health_check():
     """Returns system status, active service name, and ISO timestamp."""
     return {
         "status": "healthy",
-        "service": "PageSieve Visual Deduplication API",
+        "service": "DocuLens AI - Document Deduplication System API",
         "version": "2.4.0",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
