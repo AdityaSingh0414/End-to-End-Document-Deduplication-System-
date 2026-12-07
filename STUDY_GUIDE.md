@@ -1,6 +1,6 @@
-# 📖 PDF Visual Deduplication Platform — Comprehensive Study Guide
+# PageSieve — Architecture & Interview Study Guide
 
-Welcome to the **Master Architecture & Codebase Study Guide**. This document is designed as a complete, from-scratch textbook to help you understand every single tool, technology, algorithm, mathematical concept, and line of code in this project.
+Welcome to the **PageSieve Architecture & Codebase Study Guide**. This document is designed as a complete, from-scratch textbook to help you understand every single tool, technology, algorithm, mathematical concept, and line of code in **PageSieve**.
 
 Whether you are preparing for a technical presentation, an interview, or building upon this codebase, this guide covers everything you need to know.
 

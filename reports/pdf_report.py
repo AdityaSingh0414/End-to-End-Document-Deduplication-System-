@@ -85,14 +85,14 @@ def generate_pdf_report_bytes(
     story = []
 
     # Title & Subtitle
-    story.append(Paragraph("PDF Deduplication & Redundancy Analysis Report", title_style))
+    story.append(Paragraph("PageSieve — Visual Document Redundancy Audit Report", title_style))
     story.append(
         Paragraph(
             f"Session #{session_id} • Engine: PyMuPDF + pHash (DCT) + OpenCV A-KAZE • Zero Disk Intermediate Footprint",
             subtitle_style,
         )
     )
-    story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor("#0284c7"), spaceAfter=15))
+    story.append(HRFlowable(width="100%", thickness=1.5, color=colors.HexColor("#0f766e"), spaceAfter=15))
 
     # 1. Executive Summary Table
     story.append(Paragraph("1. Executive Summary", section_style))

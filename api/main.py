@@ -1,7 +1,7 @@
 """
 api/main.py
 -----------
-FastAPI REST API endpoints for the PDF Deduplication & Visual Redundancy Analyzer.
+FastAPI REST API endpoints for PageSieve — Visual Document Deduplication & Redundancy Engine.
 
 Endpoints:
 ----------
@@ -41,8 +41,8 @@ from utils.file_utils import is_valid_pdf
 
 # Initialize FastAPI App
 app = FastAPI(
-    title="PDF Deduplication & Visual Redundancy Intelligence API",
-    description="Enterprise REST API for page-level visual redundancy detection, RANSAC verification, and multi-document clustering.",
+    title="PageSieve — Visual Document Deduplication API",
+    description="REST API for in-memory page-level visual redundancy detection, RANSAC verification, and multi-document clustering.",
     version="2.4.0",
     docs_url="/docs",
     redoc_url="/redoc",
@@ -76,7 +76,7 @@ class HealthResponse(BaseModel):
     """Fields returned by the API health check."""
 
     status: str = Field(..., example="healthy")
-    service: str = Field(..., example="PDF Deduplication & Visual Redundancy API")
+    service: str = Field(..., example="PageSieve Visual Deduplication API")
     version: str = Field(..., example="2.4.0")
     timestamp: str = Field(...)
 
@@ -136,7 +136,7 @@ def health_check():
     """Returns system status, active service name, and ISO timestamp."""
     return {
         "status": "healthy",
-        "service": "PDF Deduplication & Visual Redundancy API",
+        "service": "PageSieve Visual Deduplication API",
         "version": "2.4.0",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }

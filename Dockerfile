@@ -1,5 +1,5 @@
 # ==============================================================================
-# Dockerfile: PDF Deduplication & Visual Redundancy Intelligence Platform
+# Dockerfile: PageSieve — In-Memory Visual Document Deduplication Engine
 # ==============================================================================
 FROM python:3.11-slim
 

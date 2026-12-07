@@ -175,7 +175,7 @@ def render_settings_page():
 def main():
     """Build the dashboard shell, choose the active session, and dispatch the selected page."""
     st.set_page_config(
-        page_title="PDF Deduplication Analyzer",
+        page_title="PageSieve · Visual Document Deduplication",
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -186,13 +186,13 @@ def main():
     st.sidebar.markdown(
         """
         <div class="sidebar-brand">
-            <div class="sidebar-brand-mark">PDF</div>
+            <div class="sidebar-brand-mark">PS</div>
             <div class="sidebar-brand-copy">
-                <span>DOCUMENT INTELLIGENCE</span>
-                <strong>Deduplication</strong>
+                <span>VISUAL DEDUPLICATION</span>
+                <strong>PageSieve</strong>
             </div>
         </div>
-        <div class="sidebar-tagline">Visual redundancy workspace</div>
+        <div class="sidebar-tagline">In-memory redundancy workspace</div>
         """,
         unsafe_allow_html=True,
     )
@@ -293,7 +293,7 @@ def main():
                 <strong>{ocr_label}</strong>
             </div>
         </div>
-        <div class="sidebar-footer">PDF DEDUPLICATION <span>&middot;</span> LOCAL WORKSPACE</div>
+        <div class="sidebar-footer">PAGESIEVE ENGINE <span>&middot;</span> LOCAL WORKSPACE</div>
         """,
         unsafe_allow_html=True,
     )

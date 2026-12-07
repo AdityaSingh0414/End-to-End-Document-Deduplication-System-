@@ -1,5 +1,5 @@
 # ==============================================================================
-# PDF Deduplication & Visual Redundancy Platform Dependencies
+# PageSieve — In-Memory Visual Document Deduplication Engine Dependencies
 # ==============================================================================
 
 # Web Dashboard & Visuals
