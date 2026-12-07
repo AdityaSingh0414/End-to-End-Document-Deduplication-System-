@@ -1,4 +1,4 @@
-"""Render session KPIs, charts, overlap summaries, previews, and benchmark results."""
+"""Render session KPIs, architecture pipeline telemetry, visual analytics, and evaluation."""
 
 from html import escape
 import streamlit as st
@@ -10,6 +10,7 @@ from database.db import get_db
 from database.models import UploadSession
 from core.metrics import load_session_snapshot
 from core.pdf_processor import render_page_bytes
+from core.visual_evidence import generate_match_overlay
 from utils.file_utils import resolve_pdf_path
 from ui.styles import get_plotly_theme
 from ui.evaluation import render_accuracy_benchmark_section
@@ -55,7 +56,7 @@ def render_empty_showcase_state():
             navigate_to("Upload PDFs")
 
     st.divider()
-    st.subheader("How It Works")
+    st.subheader("System Architecture")
     c1, c2, c3 = st.columns(3)
     steps = [
         ("Tier 1: Perceptual Hashing", "Computes a 64-bit DCT pHash per page to filter clearly distinct pairs quickly via Hamming distance."),
@@ -96,40 +97,65 @@ def _render_verdict_banner(metrics: dict):
         )
 
 
+def _render_pipeline_strip(metrics: dict):
+    """Shows the 4-stage DocuLens AI architecture alongside live telemetry from the active session."""
+    total_pages = metrics["total_pages"]
+    total_comps = metrics["total_comparisons"]
+    akaze_comps = metrics["akaze_comparisons"]
+    filter_pct = metrics["phash_filter_pct"]
+    clusters = metrics["duplicate_clusters"]
+    est_raw_mb = round((total_pages * 350) / 1024, 1)
+
+    st.markdown(
+        f"""
+        <div class="pipeline-strip">
+            <div class="pipeline-node">
+                <div class="pipeline-step-kicker">STAGE 01 · INGEST</div>
+                <div class="pipeline-step-title">PyMuPDF RAM Stream</div>
+                <div class="pipeline-step-stat">{total_pages:,} pages rendered · ~{est_raw_mb} MB disk saved</div>
+            </div>
+            <div class="pipeline-node">
+                <div class="pipeline-step-kicker">STAGE 02 · TIER 1 SIEVE</div>
+                <div class="pipeline-step-title">64-Bit DCT pHash</div>
+                <div class="pipeline-step-stat">{filter_pct}% of {total_comps:,} pairs filtered in O(1)</div>
+            </div>
+            <div class="pipeline-node">
+                <div class="pipeline-step-kicker">STAGE 03 · TIER 2 PROOF</div>
+                <div class="pipeline-step-title">A-KAZE + RANSAC + Text</div>
+                <div class="pipeline-step-stat">{akaze_comps:,} borderline pairs verified</div>
+            </div>
+            <div class="pipeline-node">
+                <div class="pipeline-step-kicker">STAGE 04 · GRAPH</div>
+                <div class="pipeline-step-title">Union-Find (DSU)</div>
+                <div class="pipeline-step-stat">{clusters:,} connected duplicate clusters</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def _render_kpi_grid(metrics: dict):
-    """Render the main totals and supporting detection statistics in readable cards."""
-    st.subheader("Summary Metrics")
+    """Renders two crisp 4-column rows of bordered KPI metric cards."""
+    st.subheader("Executive Metrics")
     redundancy_pct = metrics["redundancy_pct"]
 
-    col_documents, col_pages = st.columns(2)
-    col_documents.metric("PDF documents", f"{metrics['total_documents']:,}", border=True)
-    col_pages.metric("Pages analyzed", f"{metrics['total_pages']:,}", border=True)
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("PDF Documents", f"{metrics['total_documents']:,}", border=True)
+    k2.metric("Pages Analyzed", f"{metrics['total_pages']:,}", border=True)
+    k3.metric("Unique Pages", f"{metrics['unique_pages']:,}", f"{100 - redundancy_pct:.1f}% unique", border=True)
+    k4.metric("Duplicate Pages", f"{metrics['duplicate_pages']:,}", f"{redundancy_pct}% redundant", border=True)
 
-    col_unique, col_duplicate = st.columns(2)
-    col_unique.metric(
-        f"Unique pages · {100 - redundancy_pct:.1f}%",
-        f"{metrics['unique_pages']:,}",
-        border=True,
-    )
-    col_duplicate.metric(
-        f"Duplicate pages · {redundancy_pct}%",
-        f"{metrics['duplicate_pages']:,}",
-        border=True,
-    )
-
-    st.caption("Detection details")
-    col_clusters, col_cross_pdf = st.columns(2)
-    col_clusters.metric("Duplicate clusters", f"{metrics['duplicate_clusters']:,}", border=True)
-    col_cross_pdf.metric("Cross-PDF duplicates", f"{metrics['cross_pdf_duplicates']:,}", border=True)
-
-    col_intra_pdf, col_filter_rate = st.columns(2)
-    col_intra_pdf.metric("Within-PDF duplicates", f"{metrics['intra_pdf_duplicates']:,}", border=True)
-    col_filter_rate.metric("Pairs filtered by pHash", f"{metrics['phash_filter_pct']}%", border=True)
+    k5, k6, k7, k8 = st.columns(4)
+    k5.metric("Duplicate Clusters", f"{metrics['duplicate_clusters']:,}", border=True)
+    k6.metric("Cross-PDF Duplicates", f"{metrics['cross_pdf_duplicates']:,}", border=True)
+    k7.metric("Within-PDF Duplicates", f"{metrics['intra_pdf_duplicates']:,}", border=True)
+    k8.metric("Tier 1 Filter Rate", f"{metrics['phash_filter_pct']}%", "pHash pruned", border=True)
 
 
-def _render_charts(metrics: dict, docs_data: list, clusters_data: list):
-    """Renders polished light-themed Plotly charts for composition, pages, funnel, and clusters."""
-    st.subheader("Visual Analytics")
+def _render_charts(metrics: dict, docs_data: list, clusters_data: list, matches_data: list, cfg: DedupConfig):
+    """Renders 4 engineering-grade Plotly visualizations including threshold boundary analysis."""
+    st.subheader("Visual Analytics & Algorithmic Insights")
     theme = get_plotly_theme()
     redundancy_pct = metrics["redundancy_pct"]
     dup_pages = metrics["duplicate_pages"]
@@ -137,7 +163,7 @@ def _render_charts(metrics: dict, docs_data: list, clusters_data: list):
     col1, col2 = st.columns([1, 1.3])
     with col1:
         with st.container(border=True):
-            st.markdown("**Page Breakdown**")
+            st.markdown("**Corpus Page Composition**")
             donut_df = pd.DataFrame({
                 "Category": ["Unique Pages", "Duplicate Pages"],
                 "Count": [metrics["unique_pages"], dup_pages],
@@ -169,28 +195,68 @@ def _render_charts(metrics: dict, docs_data: list, clusters_data: list):
 
     with col2:
         with st.container(border=True):
-            st.markdown("**Pages per Document**")
-            doc_df = pd.DataFrame(docs_data)
-            if not doc_df.empty:
-                fig_bar = px.bar(
-                    doc_df,
-                    x="filename",
-                    y="total_pages",
-                    text="total_pages",
-                    labels={"filename": "Document", "total_pages": "Pages"},
-                    color_discrete_sequence=["#0d9488"],
+            if matches_data:
+                st.markdown("**Decision Boundary: pHash Distance vs. Similarity %**")
+                m_df = pd.DataFrame(matches_data)
+                m_df["Pair"] = (
+                    m_df["document_a"] + " p." + m_df["page_a"].astype(str)
+                    + " ↔ " + m_df["document_b"] + " p." + m_df["page_b"].astype(str)
                 )
-                fig_bar.update_traces(
-                    textposition="outside",
-                    hovertemplate="<b>%{x}</b><br>Pages: %{y}<extra></extra>",
+                fig_scatter = px.scatter(
+                    m_df,
+                    x="phash_distance",
+                    y="similarity_score",
+                    color="match_stage",
+                    symbol="confidence",
+                    hover_name="Pair",
+                    hover_data={"akaze_matches": True, "confidence": True, "match_stage": True},
+                    labels={
+                        "phash_distance": "pHash Hamming Distance (lower = more similar)",
+                        "similarity_score": "Similarity %",
+                        "match_stage": "Tier",
+                    },
+                    color_discrete_map={"pHash": "#0f766e", "A-KAZE": "#f59e0b"},
                 )
-                fig_bar.update_layout(
+                fig_scatter.add_vline(
+                    x=cfg.phash_duplicate_threshold,
+                    line_dash="dash",
+                    line_color="#64748b",
+                    annotation_text=f"Tier 1 cutoff ({cfg.phash_duplicate_threshold})",
+                    annotation_position="top right",
+                )
+                fig_scatter.update_traces(marker=dict(size=10, line=dict(width=1, color="#ffffff")))
+                fig_scatter.update_layout(
                     **theme,
                     height=300,
-                    xaxis=dict(title="", tickangle=-15, gridcolor="#f1f5f9"),
-                    yaxis=dict(title="Pages", gridcolor="#f1f5f9"),
+                    xaxis=dict(gridcolor="#f1f5f9"),
+                    yaxis=dict(range=[50, 105], gridcolor="#f1f5f9"),
                 )
-                st.plotly_chart(fig_bar, use_container_width=True)
+                st.plotly_chart(fig_scatter, use_container_width=True)
+            else:
+                st.markdown("**Pages per Document**")
+                doc_df = pd.DataFrame(docs_data)
+                if not doc_df.empty:
+                    fig_bar = px.bar(
+                        doc_df,
+                        x="filename",
+                        y="total_pages",
+                        text="total_pages",
+                        labels={"filename": "Document", "total_pages": "Pages"},
+                        color_discrete_sequence=["#0d9488"],
+                    )
+                    fig_bar.update_traces(
+                        textposition="outside",
+                        hovertemplate="<b>%{x}</b><br>Pages: %{y}<extra></extra>",
+                    )
+                    fig_bar.update_layout(
+                        **theme,
+                        height=300,
+                        xaxis=dict(title="", tickangle=-15, gridcolor="#f1f5f9"),
+                        yaxis=dict(title="Pages", gridcolor="#f1f5f9"),
+                    )
+                    st.plotly_chart(fig_bar, use_container_width=True)
+                else:
+                    st.info("No match records to plot yet.")
 
     col_funnel, col_clusters = st.columns(2)
     with col_funnel:
@@ -198,10 +264,10 @@ def _render_charts(metrics: dict, docs_data: list, clusters_data: list):
             st.markdown("**Two-Tier Comparison Funnel**")
             fig_funnel = go.Figure(go.Funnel(
                 y=[
-                    "All candidate pairs",
-                    "Avoided A-KAZE",
-                    "A-KAZE verified",
-                    "Duplicate pages",
+                    "All Candidate Pairs O(N²)",
+                    "Filtered by Tier 1 (pHash)",
+                    "Deep Tier 2 (A-KAZE + RANSAC)",
+                    "Confirmed Duplicate Pages",
                 ],
                 x=[
                     metrics["total_comparisons"],
@@ -217,32 +283,55 @@ def _render_charts(metrics: dict, docs_data: list, clusters_data: list):
 
     with col_clusters:
         with st.container(border=True):
-            st.markdown("**Cluster Size Distribution**")
-            sizes = [len([m for m in c["members"] if m["active"]]) for c in clusters_data]
-            sizes = [s for s in sizes if s >= 2]
-            if sizes:
-                size_df = pd.Series(sizes).value_counts().sort_index().reset_index()
-                size_df.columns = ["Pages per Cluster", "Clusters"]
-                fig_hist = px.bar(
-                    size_df,
-                    x="Pages per Cluster",
-                    y="Clusters",
-                    text="Clusters",
-                    color_discrete_sequence=["#1e293b"],
+            if len(docs_data) > 1:
+                st.markdown("**Pages per Document**")
+                doc_df = pd.DataFrame(docs_data)
+                fig_bar = px.bar(
+                    doc_df,
+                    x="filename",
+                    y="total_pages",
+                    text="total_pages",
+                    labels={"filename": "Document", "total_pages": "Pages"},
+                    color_discrete_sequence=["#0d9488"],
                 )
-                fig_hist.update_traces(
+                fig_bar.update_traces(
                     textposition="outside",
-                    hovertemplate="Cluster Size: <b>%{x} pages</b><br>Count: %{y} clusters<extra></extra>",
+                    hovertemplate="<b>%{x}</b><br>Pages: %{y}<extra></extra>",
                 )
-                fig_hist.update_layout(
+                fig_bar.update_layout(
                     **theme,
                     height=295,
-                    xaxis=dict(tickmode="linear", dtick=1, gridcolor="#f1f5f9"),
-                    yaxis=dict(gridcolor="#f1f5f9"),
+                    xaxis=dict(title="", tickangle=-15, gridcolor="#f1f5f9"),
+                    yaxis=dict(title="Pages", gridcolor="#f1f5f9"),
                 )
-                st.plotly_chart(fig_hist, use_container_width=True)
+                st.plotly_chart(fig_bar, use_container_width=True)
             else:
-                st.info("No active multi-page duplicate clusters.")
+                st.markdown("**Cluster Size Distribution**")
+                sizes = [len([m for m in c["members"] if m["active"]]) for c in clusters_data]
+                sizes = [s for s in sizes if s >= 2]
+                if sizes:
+                    size_df = pd.Series(sizes).value_counts().sort_index().reset_index()
+                    size_df.columns = ["Pages per Cluster", "Clusters"]
+                    fig_hist = px.bar(
+                        size_df,
+                        x="Pages per Cluster",
+                        y="Clusters",
+                        text="Clusters",
+                        color_discrete_sequence=["#1e293b"],
+                    )
+                    fig_hist.update_traces(
+                        textposition="outside",
+                        hovertemplate="Cluster Size: <b>%{x} pages</b><br>Count: %{y} clusters<extra></extra>",
+                    )
+                    fig_hist.update_layout(
+                        **theme,
+                        height=295,
+                        xaxis=dict(tickmode="linear", dtick=1, gridcolor="#f1f5f9"),
+                        yaxis=dict(gridcolor="#f1f5f9"),
+                    )
+                    st.plotly_chart(fig_hist, use_container_width=True)
+                else:
+                    st.info("No active multi-page duplicate clusters.")
 
 
 def _render_overlap_section(overlap: dict):
@@ -287,24 +376,54 @@ def _render_overlap_section(overlap: dict):
 
 
 def _render_cluster_snapshots(session_id: int, clusters_data: list):
-    """Renders previews for the first 3 active duplicate clusters."""
+    """Renders previews for top duplicate clusters plus an interactive RANSAC proof spotlight."""
     top_clusters = [c for c in clusters_data if len([m for m in c["members"] if m["active"]]) >= 2][:3]
     if not top_clusters:
         return
 
     st.divider()
-    st.subheader("Sample Duplicate Clusters")
-    st.caption("On-demand page previews rendered from source PDFs in memory.")
+    st.subheader("Forensic Duplicate Spotlight")
+    st.caption("On-demand page previews streamed directly from PDF bytes in RAM — zero temp images on disk.")
+
+    first_active = [m for m in top_clusters[0]["members"] if m["active"]]
+    if len(first_active) >= 2 and st.checkbox(
+        f"Show Live RANSAC Geometric Proof (Cluster #{top_clusters[0]['cluster_index']})",
+        key="dash_ransac_proof",
+    ):
+        m_a, m_b = first_active[0], first_active[1]
+        path_a = resolve_pdf_path(m_a["pdf_path"], session_id, m_a["pdf_filename"])
+        path_b = resolve_pdf_path(m_b["pdf_path"], session_id, m_b["pdf_filename"])
+        if path_a and path_b:
+            with st.container(border=True):
+                overlay_bytes, info = generate_match_overlay(
+                    path_a, m_a["page_number"], path_b, m_b["page_number"]
+                )
+                if overlay_bytes:
+                    st.image(
+                        overlay_bytes,
+                        caption=(
+                            f"RANSAC Homography Correspondence: {m_a['pdf_filename']} p.{m_a['page_number']} ↔ "
+                            f"{m_b['pdf_filename']} p.{m_b['page_number']} | "
+                            f"{info.get('inlier_count', 0)} verified inliers "
+                            f"({info.get('inlier_ratio', 0.0) * 100:.1f}% ratio)"
+                        ),
+                        use_container_width=True,
+                    )
+                else:
+                    st.info("Not enough visual keypoints found to draw a geometric overlay.")
 
     for cl in top_clusters:
         active_m = [m for m in cl["members"] if m["active"]]
-        with st.expander(f"Cluster #{cl['cluster_index']} ({len(active_m)} pages)", expanded=True):
+        with st.expander(f"Cluster #{cl['cluster_index']} ({len(active_m)} pages)", expanded=(cl["cluster_index"] == 1)):
             cols = st.columns(min(4, len(active_m)))
             for i, m in enumerate(active_m[:4]):
                 with cols[i]:
                     with st.container(border=True):
                         st.markdown(f"**{m['pdf_filename']}** (p.{m['page_number']})")
-                        st.caption(f"Score: {m['similarity_score']:.1f}% · {m['match_stage']}")
+                        st.caption(
+                            f"Score: {m['similarity_score']:.1f}% · {m['match_stage']} · "
+                            f"pHash Δ={m['phash_distance']}"
+                        )
                         file_path = resolve_pdf_path(m["pdf_path"], session_id, m["pdf_filename"])
                         if file_path:
                             try:
@@ -324,7 +443,7 @@ def render_dashboard_page(session_id: int):
         render_empty_showcase_state()
         return
 
-    snapshot = load_session_snapshot(session_id)
+    snapshot = load_session_snapshot(session_id, include_matches=True)
     if not snapshot:
         st.error(f"Session #{session_id} was not found in the database.")
         render_empty_showcase_state()
@@ -334,15 +453,25 @@ def render_dashboard_page(session_id: int):
     metrics = snapshot["metrics"]
     docs_data = snapshot["documents"]
     clusters_data = snapshot["clusters"]
+    matches_data = snapshot["matches"]
+    active_cfg: DedupConfig = st.session_state.get("config") or DedupConfig.from_preset("BALANCED")
+
+    est_raw_mb = round((metrics["total_pages"] * 350) / 1024, 1)
 
     st.markdown(
         f"""
         <div class="dashboard-hero">
             <div class="dashboard-hero-copy">
                 <div class="dashboard-eyebrow">DOCULENS AI · SESSION #{session_info['id']}</div>
-                <h1>Redundancy dashboard</h1>
-                <p>Understand your document collection, review duplicate findings, and export an audit-ready report.</p>
+                <h1>Visual Redundancy Overview</h1>
+                <p>Dual-tier in-memory document deduplication combining 64-bit DCT pHash, A-KAZE local descriptors, RANSAC homography verification, and Union-Find clustering.</p>
                 <div class="dashboard-session-meta">Created {escape(str(session_info['created_at']))}</div>
+                <div class="hero-chip-row">
+                    <span class="hero-chip">Redundancy: {metrics['redundancy_pct']}%</span>
+                    <span class="hero-chip">Tier-1 Pruned: {metrics['phash_filter_pct']}%</span>
+                    <span class="hero-chip">Disk Bloat Avoided: ~{est_raw_mb} MB</span>
+                    <span class="hero-chip">OCR Text: {'On' if active_cfg.enable_ocr else 'Off'}</span>
+                </div>
             </div>
             <div class="dashboard-status-pill">
                 <span class="dashboard-status-dot"></span>
@@ -373,17 +502,18 @@ def render_dashboard_page(session_id: int):
 
     _render_verdict_banner(metrics)
     _render_kpi_grid(metrics)
+    _render_pipeline_strip(metrics)
     st.divider()
-    _render_charts(metrics, docs_data, clusters_data)
+    _render_charts(metrics, docs_data, clusters_data, matches_data, active_cfg)
     _render_overlap_section(snapshot["overlap"])
     _render_cluster_snapshots(session_id, clusters_data)
 
     st.divider()
-    st.subheader("Run Performance")
+    st.subheader("Run Performance & Resource Footprint")
     t1, t2, t3, t4 = st.columns(4)
     t1.metric("Processing Time", f"{metrics['processing_time']} s", border=True)
     t2.metric("Throughput", f"{metrics['pages_per_sec']} pages/s", border=True)
-    t3.metric("Temp Disk Used", "0 MB", border=True)
+    t3.metric("Temp Disk Used", "0 MB", f"~{est_raw_mb} MB saved", border=True)
     t4.metric("Execution", "Multi-Core CPU", border=True)
 
     _render_evaluation_section()

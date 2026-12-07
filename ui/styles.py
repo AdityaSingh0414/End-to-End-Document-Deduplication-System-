@@ -295,6 +295,69 @@ def inject_custom_css():
             box-shadow: 0 0 0 4px rgba(52, 211, 153, .18);
         }
 
+        .hero-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .55rem;
+            margin-top: .95rem;
+        }
+
+        .hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .34rem .72rem;
+            border: 1px solid rgba(153, 246, 228, .28);
+            border-radius: 999px;
+            background: rgba(4, 47, 46, .42);
+            color: #ecfdf5;
+            font-size: .74rem;
+            font-weight: 600;
+        }
+
+        /* 4-Stage Pipeline Telemetry Strip */
+        .pipeline-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: .75rem;
+            margin: .85rem 0 1.25rem;
+        }
+
+        .pipeline-node {
+            padding: .85rem 1rem;
+            border: 1px solid #dbe4e2;
+            border-left: 3px solid #0f766e;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, .035);
+        }
+
+        .pipeline-step-kicker {
+            color: #0f766e;
+            font-size: .64rem;
+            font-weight: 800;
+            letter-spacing: .1em;
+            margin-bottom: .22rem;
+        }
+
+        .pipeline-step-title {
+            color: #0f172a;
+            font-size: .9rem;
+            font-weight: 700;
+            margin-bottom: .18rem;
+        }
+
+        .pipeline-step-stat {
+            color: #64748b;
+            font-size: .76rem;
+        }
+
+        @media (max-width: 900px) {
+            .pipeline-strip {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         /* Executive metric tiles */
         [data-testid="stMetric"] {
             background-color: #ffffff;
